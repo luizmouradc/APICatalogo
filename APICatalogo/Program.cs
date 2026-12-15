@@ -1,12 +1,13 @@
 using APICatalogo.Context;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using System.Text.Json.Serialization;
 
 // 1. Inicialização do builder
 var builder = WebApplication.CreateBuilder(args);
 
 // --- Registro de Serviços (ConfigureServices) ---
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options =>options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 builder.Services.AddOpenApi();
 
 string mySqlConnection = builder.Configuration.GetConnectionString("DefaultConnection");
