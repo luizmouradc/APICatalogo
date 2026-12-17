@@ -1,3 +1,4 @@
+using APICatalogo.Filters;
 using APICatalogo.Extensions;
 using APICatalogo.Context;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 // --- Registro de Serviços (ConfigureServices) ---
 builder.Services.AddControllers().AddJsonOptions(options =>options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<ApiLoggingFilter>();
 
 string mySqlConnection = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Configure a conexão DefaultConnection.");

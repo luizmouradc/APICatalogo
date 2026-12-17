@@ -1,4 +1,5 @@
-﻿using APICatalogo.Context;
+﻿using APICatalogo.Filters;
+using APICatalogo.Context;
 using APICatalogo.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -8,6 +9,7 @@ namespace APICatalogo.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [ServiceFilter(typeof(ApiLoggingFilter))]
     public class CategoriasController : ControllerBase
     {
         private readonly AppDbContext _context;
