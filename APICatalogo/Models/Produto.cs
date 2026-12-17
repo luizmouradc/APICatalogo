@@ -21,8 +21,8 @@ public class Produto
     public string? Descricao { get; set; }
 
     [Required(ErrorMessage = "Campo obrigatório.")]
-    [Column(TypeName ="decimal(10,2")]
-    [Range(typeof(decimal), "0.01", "99999999.99")]
+    [Column(TypeName = "decimal(10,2")]
+    [Range(typeof(decimal), "0.01", "99999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal Preco { get; set; }
 
     [Required(ErrorMessage = "Campo obrigatório.")]
