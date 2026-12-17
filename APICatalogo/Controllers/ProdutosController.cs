@@ -20,11 +20,7 @@ namespace APICatalogo.Controllers
         public ActionResult<IEnumerable<Produto>> Get()
         {
             var produtos = _context.Produtos.ToList();
-            if(produtos is null)
-            {
-                return NotFound("Produtos não encontrados");
-            }
-            return produtos;
+            return Ok(produtos);
         }
 
         [HttpGet("{id:int:min(1)}", Name="ObterProduto")]
@@ -59,6 +55,9 @@ namespace APICatalogo.Controllers
             {
                 return BadRequest();
             }
+
+            if (!_context.Produtos.Any(p => p.ProdutoId == id))
+                return NotFound();
 
             _context.Entry(produto).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
             _context.SaveChanges();

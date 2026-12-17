@@ -61,6 +61,9 @@ namespace APICatalogo.Controllers
             {
                 return BadRequest();
             }
+            if (!_context.Categorias.Any(p => p.CategoriaId == id))
+                return NotFound();
+
             _context.Entry(categoria).State = EntityState.Modified;
             _context.SaveChanges();
             return Ok(categoria);
