@@ -11,10 +11,12 @@ namespace APICatalogo.Controllers
     public class ProdutosController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly ILogger<ProdutosController> _logger;
 
-        public ProdutosController(AppDbContext context)
+        public ProdutosController(AppDbContext context, ILogger<ProdutosController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         [HttpGet]
@@ -60,6 +62,7 @@ namespace APICatalogo.Controllers
             _context.Produtos.Add(produto);
             await _context.SaveChangesAsync();
 
+            _logger.LogInformation("Produto cadastrado");
             return new CreatedAtRouteResult("ObterProduto", new { id = produto.ProdutoId }, produto);
         }
 
