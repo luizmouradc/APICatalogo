@@ -24,8 +24,22 @@ namespace APICatalogo.Controllers
             return Ok(produtos);
         }
 
+        [HttpGet("filtro")]
+        public async Task<ActionResult<IEnumerable<Produto>>> Filtrar(
+            [FromQuery] string? nome, [FromQuery] int? categoriaId,
+            [FromQuery] decimal? precoMaximo)
+        {
+            if (categoriaId is <= 0 || precoMaximo is < 0)
+                return BadRequest("Filtros inválidos.");
+            var query = _context.Produtos.AsNoTracking();
+            if (!string.IsNullOrWhiteSpace(nome)) query = query.Where(p => p.Nome!.Contains(nome));
+            if (categoriaId.HasValue) query = query.Where(p => p.CategoriaId == categoriaId.Value);
+            if (precoMaximo.HasValue) query = query.Where(p => p.Preco <= precoMaximo.Value);
+            return await query.ToListAsync();
+        }
+
         [HttpGet("{id:int:min(1)}", Name="ObterProduto")]
-        public async Task<ActionResult<Produto>> Get(int id)
+        public async Task<ActionResult<Produto>> Get([FromRoute] int id)
         {
             var produto = await _context.Produtos.AsNoTracking().FirstOrDefaultAsync(p => p.ProdutoId == id);
             if (produto is null)
@@ -36,7 +50,7 @@ namespace APICatalogo.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> Post(Produto produto)
+        public async Task<ActionResult> Post([FromBody] Produto produto)
         {
             if(produto is null)
             {
@@ -50,7 +64,7 @@ namespace APICatalogo.Controllers
         }
 
         [HttpPut("{id:int:min(1)}")]
-        public async Task<ActionResult> Put(int id, Produto produto)
+        public async Task<ActionResult> Put([FromRoute] int id, [FromBody] Produto produto)
         {
             if(id != produto.ProdutoId)
             {
@@ -67,7 +81,7 @@ namespace APICatalogo.Controllers
         }
 
         [HttpDelete("{id:int:min(1)}")]
-        public async Task<ActionResult> Delete(int id)
+        public async Task<ActionResult> Delete([FromRoute] int id)
         {
             var produto = await _context.Produtos.FirstOrDefaultAsync(p => p.ProdutoId == id);
 

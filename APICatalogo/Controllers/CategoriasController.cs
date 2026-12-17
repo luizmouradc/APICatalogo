@@ -30,7 +30,7 @@ namespace APICatalogo.Controllers
         }
 
         [HttpGet("{id:int:min(1)}", Name = "ObterCategoria")]
-        public async Task<ActionResult<Categoria>> Get(int id)
+        public async Task<ActionResult<Categoria>> Get([FromRoute] int id)
         {
             var categoria = await _context.Categorias.AsNoTracking().FirstOrDefaultAsync(p => p.CategoriaId == id);
 
@@ -42,7 +42,7 @@ namespace APICatalogo.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> Post(Categoria categoria)
+        public async Task<ActionResult> Post([FromBody] Categoria categoria)
         {
             if (categoria is null)
                 return BadRequest();
@@ -55,7 +55,7 @@ namespace APICatalogo.Controllers
         }
 
         [HttpPut("{id:int:min(1)}")]
-        public async Task<ActionResult> Put(int id, Categoria categoria)
+        public async Task<ActionResult> Put([FromRoute] int id, [FromBody] Categoria categoria)
         {
             if (id != categoria.CategoriaId)
             {
@@ -70,7 +70,7 @@ namespace APICatalogo.Controllers
         }
 
         [HttpDelete("{id:int:min(1)}")]
-        public async Task<ActionResult<Categoria>> Delete(int id)
+        public async Task<ActionResult<Categoria>> Delete([FromRoute] int id)
         {
             var categoria = await _context.Categorias.FirstOrDefaultAsync(p => p.CategoriaId == id);
 
