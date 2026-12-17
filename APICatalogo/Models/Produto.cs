@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using APICatalogo.Validations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
@@ -30,6 +31,7 @@ public class Produto
     public string? ImagemUrl { get; set; }
     [Range(0, float.MaxValue)]
     public float Estoque { get; set; }
+    [DataNaoFutura(ErrorMessage = "Informe uma data de cadastro válida, não futura.")]
     public DateTime DataCadastro { get; set; }
 
     [Range(1, int.MaxValue)]
