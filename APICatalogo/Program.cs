@@ -1,3 +1,4 @@
+using APICatalogo.Logging;
 using APICatalogo.Filters;
 using APICatalogo.Extensions;
 using APICatalogo.Context;
@@ -9,7 +10,7 @@ using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
 
 // --- Registro de Serviços (ConfigureServices) ---
-builder.Services.AddControllers().AddJsonOptions(options =>options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
+builder.Services.AddControllers(options => options.Filters.Add<ApiExceptionFilter>()).AddJsonOptions(options =>options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<ApiLoggingFilter>();
 
@@ -20,6 +21,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
                     ServerVersion.AutoDetect(mySqlConnection)));
 
 // 2. Construção da aplicação
+builder.Logging.AddProvider(new CustomLoggerProvider(new CustomLoggerProviderConfiguration
+{
+    Path = builder.Configuration["FileLogging:Path"] ?? "logs/api.log",
+    LogLevel = LogLevel.Information
+}));
 var app = builder.Build();
 
 // --- Pipeline HTTP (Configure) ---
