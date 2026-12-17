@@ -16,12 +16,13 @@ public class Categoria
     [Key]
     public int CategoriaId { get; set; }
     
-    [Required]
-    [StringLength(80)]
+    [Required(ErrorMessage = "Campo obrigatório.")]
+    [StringLength(80, MinimumLength = 3)]
     public string? Nome { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "Campo obrigatório.")]
     [StringLength(300)]
+    [Url(ErrorMessage = "Informe uma URL válida.")]
     public string? ImagemUrl { get; set; }
 
     public ICollection<Produto>? Produtos { get; set; }

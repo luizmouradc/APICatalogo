@@ -11,24 +11,28 @@ public class Produto
     [Key]
     public int ProdutoId { get; set; }
 
-    [Required]
-    [StringLength(80)]
+    [Required(ErrorMessage = "Campo obrigatório.")]
+    [StringLength(80, MinimumLength = 3)]
     public string? Nome { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "Campo obrigatório.")]
     [StringLength(300)]
     public string? Descricao { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "Campo obrigatório.")]
     [Column(TypeName ="decimal(10,2")]
+    [Range(typeof(decimal), "0.01", "99999999.99")]
     public decimal Preco { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "Campo obrigatório.")]
     [StringLength(300)]
+    [Url(ErrorMessage = "Informe uma URL válida.")]
     public string? ImagemUrl { get; set; }
+    [Range(0, float.MaxValue)]
     public float Estoque { get; set; }
     public DateTime DataCadastro { get; set; }
 
+    [Range(1, int.MaxValue)]
     public int CategoriaId { get; set; }
 
     [JsonIgnore]
