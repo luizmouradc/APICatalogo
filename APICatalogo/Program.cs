@@ -1,3 +1,4 @@
+using APICatalogo.Extensions;
 using APICatalogo.Context;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -26,6 +27,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference(); // Interface visual da API (/scalar/v1)
 }
 
+app.ConfigureExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
