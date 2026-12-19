@@ -1,5 +1,7 @@
-﻿using APICatalogo.Models;
+﻿using APICatalogo.DTOs;
+using APICatalogo.Models;
 using APICatalogo.Repositories;
+using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 
 namespace APICatalogo.Controllers
@@ -10,25 +12,30 @@ namespace APICatalogo.Controllers
     {
         private readonly IUnitOfWork _uof;
         private readonly ILogger<ProdutosController> _logger;
+        private readonly IMapper _mapper;
 
         public ProdutosController(
             IUnitOfWork uof,
-            ILogger<ProdutosController> logger)
+            ILogger<ProdutosController> logger,
+            IMapper mapper)
         {
             _uof = uof;
             _logger = logger;
+            _mapper = mapper;
         }
 
         [HttpGet]
-        public ActionResult<IEnumerable<Produto>> Get()
+        public ActionResult<IEnumerable<ProdutoDTO>> Get()
         {
             var produtos = _uof.ProdutoRepository.GetAll();
 
-            return Ok(produtos);
+            var produtosDTO = _mapper.Map<IEnumerable<ProdutoDTO>>(produtos);
+
+            return Ok(produtosDTO);
         }
 
         [HttpGet("filtro")]
-        public ActionResult<IEnumerable<Produto>> Filtrar(
+        public ActionResult<IEnumerable<ProdutoDTO>> Filtrar(
             [FromQuery] string? nome,
             [FromQuery] int? categoriaId,
             [FromQuery] decimal? precoMaximo)
@@ -41,34 +48,44 @@ namespace APICatalogo.Controllers
                 categoriaId,
                 precoMaximo);
 
-            return Ok(produtos);
+            var produtosDTO = _mapper.Map<IEnumerable<ProdutoDTO>>(produtos);
+
+            return Ok(produtosDTO);
         }
 
         [HttpGet("categoria/{id:int:min(1)}")]
-        public ActionResult<IEnumerable<Produto>> GetProdutosPorCategoria(
+        public ActionResult<IEnumerable<ProdutoDTO>> GetProdutosPorCategoria(
             [FromRoute] int id)
         {
             var produtos = _uof.ProdutoRepository.GetProdutosPorCategoria(id);
 
-            return Ok(produtos);
+            var produtosDTO = _mapper.Map<IEnumerable<ProdutoDTO>>(produtos);
+
+            return Ok(produtosDTO);
         }
 
         [HttpGet("{id:int:min(1)}", Name = "ObterProduto")]
-        public ActionResult<Produto> Get([FromRoute] int id)
+        public ActionResult<ProdutoDTO> Get([FromRoute] int id)
         {
             var produto = _uof.ProdutoRepository.Get(p => p.ProdutoId == id);
 
             if (produto is null)
                 return NotFound("Produto não encontrado");
 
-            return Ok(produto);
+            var produtoDTO = _mapper.Map<ProdutoDTO>(produto);
+
+            return Ok(produtoDTO);
         }
 
         [HttpPost]
-        public ActionResult Post([FromBody] Produto produto)
+        public ActionResult Post([FromBody] ProdutoDTO produtoDTO)
         {
-            if (produto is null)
+            if (produtoDTO is null)
                 return BadRequest();
+
+            var produto = _mapper.Map<Produto>(produtoDTO);
+
+            produto.ProdutoId = 0;
 
             var produtoCriado = _uof.ProdutoRepository.Create(produto);
 
@@ -76,17 +93,19 @@ namespace APICatalogo.Controllers
 
             _logger.LogInformation("Produto cadastrado");
 
+            var produtoCriadoDTO = _mapper.Map<ProdutoDTO>(produtoCriado);
+
             return new CreatedAtRouteResult("ObterProduto",
-                new { id = produtoCriado.ProdutoId },
-                produtoCriado);
+                new { id = produtoCriadoDTO.ProdutoId },
+                produtoCriadoDTO);
         }
 
         [HttpPut("{id:int:min(1)}")]
         public ActionResult Put(
             [FromRoute] int id,
-            [FromBody] Produto produto)
+            [FromBody] ProdutoDTO produtoDTO)
         {
-            if (produto is null || id != produto.ProdutoId)
+            if (produtoDTO is null || id != produtoDTO.ProdutoId)
                 return BadRequest();
 
             var produtoExistente = _uof.ProdutoRepository.Get(p => p.ProdutoId == id);
@@ -94,15 +113,19 @@ namespace APICatalogo.Controllers
             if (produtoExistente is null)
                 return NotFound("Produto não encontrado");
 
+            var produto = _mapper.Map<Produto>(produtoDTO);
+
             var produtoAtualizado = _uof.ProdutoRepository.Update(produto);
 
             _uof.Commit();
 
-            return Ok(produtoAtualizado);
+            var produtoAtualizadoDTO = _mapper.Map<ProdutoDTO>(produtoAtualizado);
+
+            return Ok(produtoAtualizadoDTO);
         }
 
         [HttpDelete("{id:int:min(1)}")]
-        public ActionResult Delete([FromRoute] int id)
+        public ActionResult<ProdutoDTO> Delete([FromRoute] int id)
         {
             var produto = _uof.ProdutoRepository.Get(p => p.ProdutoId == id);
 
@@ -113,7 +136,9 @@ namespace APICatalogo.Controllers
 
             _uof.Commit();
 
-            return Ok(produtoExcluido);
+            var produtoExcluidoDTO = _mapper.Map<ProdutoDTO>(produtoExcluido);
+
+            return Ok(produtoExcluidoDTO);
         }
     }
 }

@@ -1,5 +1,7 @@
-﻿using APICatalogo.Filters;
+﻿using APICatalogo.DTOs;
 using APICatalogo.Models;
+using AutoMapper;
+using APICatalogo.Filters;
 using APICatalogo.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,47 +14,59 @@ namespace APICatalogo.Controllers
     {
         private readonly IUnitOfWork _uof;
         private readonly ILogger<CategoriasController> _logger;
+        private readonly IMapper _mapper;
 
         public CategoriasController(
             IUnitOfWork uof,
-            ILogger<CategoriasController> logger)
+            ILogger<CategoriasController> logger,
+            IMapper mapper)
         {
             _uof = uof;
             _logger = logger;
+            _mapper = mapper;
         }
 
         [HttpGet("produtos")]
-        public ActionResult<IEnumerable<Categoria>> GetCategoriaProdutos()
+        public ActionResult<IEnumerable<CategoriaProdutosDTO>> GetCategoriaProdutos()
         {
             var categorias = _uof.CategoriaRepository.GetCategoriasProdutos();
 
-            return Ok(categorias);
+            var categoriasDTO = _mapper
+                .Map<IEnumerable<CategoriaProdutosDTO>>(categorias);
+
+            return Ok(categoriasDTO);
         }
 
         [HttpGet]
-        public ActionResult<IEnumerable<Categoria>> Get()
+        public ActionResult<IEnumerable<CategoriaDTO>> Get()
         {
             var categorias = _uof.CategoriaRepository.GetAll();
 
-            return Ok(categorias);
+            var categoriasDTO = _mapper.Map<IEnumerable<CategoriaDTO>>(categorias);
+
+            return Ok(categoriasDTO);
         }
 
         [HttpGet("{id:int:min(1)}", Name = "ObterCategoria")]
-        public ActionResult<Categoria> Get([FromRoute] int id)
+        public ActionResult<CategoriaDTO> Get([FromRoute] int id)
         {
             var categoria = _uof.CategoriaRepository.Get(c => c.CategoriaId == id);
 
             if (categoria is null)
                 return NotFound("Categoria não encontrada...");
 
-            return Ok(categoria);
+            return Ok(_mapper.Map<CategoriaDTO>(categoria));
         }
 
         [HttpPost]
-        public ActionResult Post([FromBody] Categoria categoria)
+        public ActionResult Post([FromBody] CategoriaDTO categoriaDTO)
         {
-            if (categoria is null)
+            if (categoriaDTO is null)
                 return BadRequest();
+
+            var categoria = _mapper.Map<Categoria>(categoriaDTO);
+
+            categoria.CategoriaId = 0;
 
             var categoriaCriada = _uof.CategoriaRepository.Create(categoria);
 
@@ -60,33 +74,38 @@ namespace APICatalogo.Controllers
 
             _logger.LogInformation("Categoria cadastrada");
 
+            var categoriaCriadaDTO = _mapper.Map<CategoriaDTO>(categoriaCriada);
+
             return new CreatedAtRouteResult("ObterCategoria",
-                new { id = categoriaCriada.CategoriaId },
-                categoriaCriada);
+                new { id = categoriaCriadaDTO.CategoriaId },
+                categoriaCriadaDTO);
         }
 
         [HttpPut("{id:int:min(1)}")]
         public ActionResult Put(
             [FromRoute] int id,
-            [FromBody] Categoria categoria)
+            [FromBody] CategoriaDTO categoriaDTO)
         {
-            if (categoria is null || id != categoria.CategoriaId)
+            if (categoriaDTO is null || id != categoriaDTO.CategoriaId)
                 return BadRequest();
 
-            var categoriaExistente = _uof.CategoriaRepository.Get(c => c.CategoriaId == id);
+            var categoriaExistente = _uof.CategoriaRepository
+                .Get(c => c.CategoriaId == id);
 
             if (categoriaExistente is null)
                 return NotFound();
+
+            var categoria = _mapper.Map<Categoria>(categoriaDTO);
 
             var categoriaAtualizada = _uof.CategoriaRepository.Update(categoria);
 
             _uof.Commit();
 
-            return Ok(categoriaAtualizada);
+            return Ok(_mapper.Map<CategoriaDTO>(categoriaAtualizada));
         }
 
         [HttpDelete("{id:int:min(1)}")]
-        public ActionResult<Categoria> Delete([FromRoute] int id)
+        public ActionResult<CategoriaDTO> Delete([FromRoute] int id)
         {
             var categoria = _uof.CategoriaRepository.Get(c => c.CategoriaId == id);
 
@@ -97,7 +116,7 @@ namespace APICatalogo.Controllers
 
             _uof.Commit();
 
-            return Ok(categoriaExcluida);
+            return Ok(_mapper.Map<CategoriaDTO>(categoriaExcluida));
         }
     }
 }
