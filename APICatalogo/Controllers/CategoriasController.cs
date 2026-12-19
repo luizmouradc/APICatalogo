@@ -1,9 +1,7 @@
 ﻿using APICatalogo.Filters;
-using APICatalogo.Context;
 using APICatalogo.Models;
-using Microsoft.AspNetCore.Http;
+using APICatalogo.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace APICatalogo.Controllers
 {
@@ -12,81 +10,94 @@ namespace APICatalogo.Controllers
     [ServiceFilter(typeof(ApiLoggingFilter))]
     public class CategoriasController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IUnitOfWork _uof;
         private readonly ILogger<CategoriasController> _logger;
 
-        public CategoriasController(AppDbContext context, ILogger<CategoriasController> logger)
+        public CategoriasController(
+            IUnitOfWork uof,
+            ILogger<CategoriasController> logger)
         {
-            _context = context;
+            _uof = uof;
             _logger = logger;
         }
 
         [HttpGet("produtos")]
-        public async Task<ActionResult<IEnumerable<Categoria>>> GetCategoriaProdutos()
+        public ActionResult<IEnumerable<Categoria>> GetCategoriaProdutos()
         {
-            return await _context.Categorias.AsNoTracking().Include(p => p.Produtos).Where(c=> c.CategoriaId <= 5).ToListAsync();
+            var categorias = _uof.CategoriaRepository.GetCategoriasProdutos();
+
+            return Ok(categorias);
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Categoria>>> Get()
+        public ActionResult<IEnumerable<Categoria>> Get()
         {
-            return await _context.Categorias.AsNoTracking().ToListAsync();
+            var categorias = _uof.CategoriaRepository.GetAll();
+
+            return Ok(categorias);
         }
 
         [HttpGet("{id:int:min(1)}", Name = "ObterCategoria")]
-        public async Task<ActionResult<Categoria>> Get([FromRoute] int id)
+        public ActionResult<Categoria> Get([FromRoute] int id)
         {
-            var categoria = await _context.Categorias.AsNoTracking().FirstOrDefaultAsync(p => p.CategoriaId == id);
+            var categoria = _uof.CategoriaRepository.Get(c => c.CategoriaId == id);
 
-            if (categoria == null)
-            {
+            if (categoria is null)
                 return NotFound("Categoria não encontrada...");
-            }
+
             return Ok(categoria);
         }
 
         [HttpPost]
-        public async Task<ActionResult> Post([FromBody] Categoria categoria)
+        public ActionResult Post([FromBody] Categoria categoria)
         {
             if (categoria is null)
                 return BadRequest();
 
-            _context.Categorias.Add(categoria);
-            await _context.SaveChangesAsync();
+            var categoriaCriada = _uof.CategoriaRepository.Create(categoria);
 
-            _logger.LogInformation("Categoria cadastrado");
+            _uof.Commit();
+
+            _logger.LogInformation("Categoria cadastrada");
+
             return new CreatedAtRouteResult("ObterCategoria",
-                new { id = categoria.CategoriaId }, categoria);
+                new { id = categoriaCriada.CategoriaId },
+                categoriaCriada);
         }
 
         [HttpPut("{id:int:min(1)}")]
-        public async Task<ActionResult> Put([FromRoute] int id, [FromBody] Categoria categoria)
+        public ActionResult Put(
+            [FromRoute] int id,
+            [FromBody] Categoria categoria)
         {
-            if (id != categoria.CategoriaId)
-            {
+            if (categoria is null || id != categoria.CategoriaId)
                 return BadRequest();
-            }
-            if (!await _context.Categorias.AnyAsync(p => p.CategoriaId == id))
+
+            var categoriaExistente = _uof.CategoriaRepository.Get(c => c.CategoriaId == id);
+
+            if (categoriaExistente is null)
                 return NotFound();
 
-            _context.Entry(categoria).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
-            return Ok(categoria);
+            var categoriaAtualizada = _uof.CategoriaRepository.Update(categoria);
+
+            _uof.Commit();
+
+            return Ok(categoriaAtualizada);
         }
 
         [HttpDelete("{id:int:min(1)}")]
-        public async Task<ActionResult<Categoria>> Delete([FromRoute] int id)
+        public ActionResult<Categoria> Delete([FromRoute] int id)
         {
-            var categoria = await _context.Categorias.FirstOrDefaultAsync(p => p.CategoriaId == id);
+            var categoria = _uof.CategoriaRepository.Get(c => c.CategoriaId == id);
 
-            if (categoria == null)
-            {
+            if (categoria is null)
                 return NotFound("Categoria não encontrada...");
-            }
-            _context.Categorias.Remove(categoria);
-            await _context.SaveChangesAsync();
-            return Ok(categoria);
-        }
 
+            var categoriaExcluida = _uof.CategoriaRepository.Delete(categoria);
+
+            _uof.Commit();
+
+            return Ok(categoriaExcluida);
+        }
     }
 }

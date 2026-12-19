@@ -1,8 +1,6 @@
-﻿using APICatalogo.Context;
-using APICatalogo.Models;
-using Microsoft.AspNetCore.Http;
+﻿using APICatalogo.Models;
+using APICatalogo.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace APICatalogo.Controllers
 {
@@ -10,92 +8,112 @@ namespace APICatalogo.Controllers
     [ApiController]
     public class ProdutosController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IUnitOfWork _uof;
         private readonly ILogger<ProdutosController> _logger;
 
-        public ProdutosController(AppDbContext context, ILogger<ProdutosController> logger)
+        public ProdutosController(
+            IUnitOfWork uof,
+            ILogger<ProdutosController> logger)
         {
-            _context = context;
+            _uof = uof;
             _logger = logger;
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Produto>>> Get()
+        public ActionResult<IEnumerable<Produto>> Get()
         {
-            var produtos = await _context.Produtos.AsNoTracking().ToListAsync();
+            var produtos = _uof.ProdutoRepository.GetAll();
+
             return Ok(produtos);
         }
 
         [HttpGet("filtro")]
-        public async Task<ActionResult<IEnumerable<Produto>>> Filtrar(
-            [FromQuery] string? nome, [FromQuery] int? categoriaId,
+        public ActionResult<IEnumerable<Produto>> Filtrar(
+            [FromQuery] string? nome,
+            [FromQuery] int? categoriaId,
             [FromQuery] decimal? precoMaximo)
         {
             if (categoriaId is <= 0 || precoMaximo is < 0)
                 return BadRequest("Filtros inválidos.");
-            var query = _context.Produtos.AsNoTracking();
-            if (!string.IsNullOrWhiteSpace(nome)) query = query.Where(p => p.Nome!.Contains(nome));
-            if (categoriaId.HasValue) query = query.Where(p => p.CategoriaId == categoriaId.Value);
-            if (precoMaximo.HasValue) query = query.Where(p => p.Preco <= precoMaximo.Value);
-            return await query.ToListAsync();
+
+            var produtos = _uof.ProdutoRepository.FiltrarProdutos(
+                nome,
+                categoriaId,
+                precoMaximo);
+
+            return Ok(produtos);
         }
 
-        [HttpGet("{id:int:min(1)}", Name="ObterProduto")]
-        public async Task<ActionResult<Produto>> Get([FromRoute] int id)
+        [HttpGet("categoria/{id:int:min(1)}")]
+        public ActionResult<IEnumerable<Produto>> GetProdutosPorCategoria(
+            [FromRoute] int id)
         {
-            var produto = await _context.Produtos.AsNoTracking().FirstOrDefaultAsync(p => p.ProdutoId == id);
+            var produtos = _uof.ProdutoRepository.GetProdutosPorCategoria(id);
+
+            return Ok(produtos);
+        }
+
+        [HttpGet("{id:int:min(1)}", Name = "ObterProduto")]
+        public ActionResult<Produto> Get([FromRoute] int id)
+        {
+            var produto = _uof.ProdutoRepository.Get(p => p.ProdutoId == id);
+
             if (produto is null)
-            {
                 return NotFound("Produto não encontrado");
-            }
-            return produto;
+
+            return Ok(produto);
         }
 
         [HttpPost]
-        public async Task<ActionResult> Post([FromBody] Produto produto)
+        public ActionResult Post([FromBody] Produto produto)
         {
-            if(produto is null)
-            {
+            if (produto is null)
                 return BadRequest();
-            }
 
-            _context.Produtos.Add(produto);
-            await _context.SaveChangesAsync();
+            var produtoCriado = _uof.ProdutoRepository.Create(produto);
+
+            _uof.Commit();
 
             _logger.LogInformation("Produto cadastrado");
-            return new CreatedAtRouteResult("ObterProduto", new { id = produto.ProdutoId }, produto);
+
+            return new CreatedAtRouteResult("ObterProduto",
+                new { id = produtoCriado.ProdutoId },
+                produtoCriado);
         }
 
         [HttpPut("{id:int:min(1)}")]
-        public async Task<ActionResult> Put([FromRoute] int id, [FromBody] Produto produto)
+        public ActionResult Put(
+            [FromRoute] int id,
+            [FromBody] Produto produto)
         {
-            if(id != produto.ProdutoId)
-            {
+            if (produto is null || id != produto.ProdutoId)
                 return BadRequest();
-            }
 
-            if (!await _context.Produtos.AnyAsync(p => p.ProdutoId == id))
-                return NotFound();
+            var produtoExistente = _uof.ProdutoRepository.Get(p => p.ProdutoId == id);
 
-            _context.Entry(produto).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
-            await _context.SaveChangesAsync();
+            if (produtoExistente is null)
+                return NotFound("Produto não encontrado");
 
-            return Ok(produto);
+            var produtoAtualizado = _uof.ProdutoRepository.Update(produto);
+
+            _uof.Commit();
+
+            return Ok(produtoAtualizado);
         }
 
         [HttpDelete("{id:int:min(1)}")]
-        public async Task<ActionResult> Delete([FromRoute] int id)
+        public ActionResult Delete([FromRoute] int id)
         {
-            var produto = await _context.Produtos.FirstOrDefaultAsync(p => p.ProdutoId == id);
+            var produto = _uof.ProdutoRepository.Get(p => p.ProdutoId == id);
 
-            if(produto is null)
-            {
+            if (produto is null)
                 return NotFound("Produto não localizado...");
-            }
-            _context.Produtos.Remove(produto);
-            await _context.SaveChangesAsync();
 
-            return Ok(produto);
+            var produtoExcluido = _uof.ProdutoRepository.Delete(produto);
+
+            _uof.Commit();
+
+            return Ok(produtoExcluido);
         }
     }
 }
