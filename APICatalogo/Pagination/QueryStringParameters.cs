@@ -17,7 +17,7 @@ public abstract class QueryStringParameters : IValidatableObject
         set => _pageSize = Math.Min(value, MaxPageSize);
     }
 
-    public IEnumerable<ValidationResult> Validate(
+    public virtual IEnumerable<ValidationResult> Validate(
         ValidationContext validationContext)
     {
         if (PageNumber < 1)

@@ -25,6 +25,35 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
             produtosParams.PageSize);
     }
 
+    public PagedList<Produto> GetProdutosFiltroPreco(
+        ProdutosFiltroPreco produtosFiltroParams)
+    {
+        var produtos = _context.Produtos.AsNoTracking();
+
+        if (produtosFiltroParams.Preco is decimal preco)
+        {
+            produtos = produtosFiltroParams.PrecoCriterio switch
+            {
+                "maior" => produtos.Where(p => p.Preco > preco),
+
+                "menor" => produtos.Where(p => p.Preco < preco),
+
+                "igual" => produtos.Where(p => p.Preco == preco),
+
+                _ => produtos
+            };
+        }
+
+        var produtosOrdenados = produtos
+            .OrderBy(p => p.Preco)
+            .ThenBy(p => p.ProdutoId);
+
+        return PagedList<Produto>.ToPagedList(
+            produtosOrdenados,
+            produtosFiltroParams.PageNumber,
+            produtosFiltroParams.PageSize);
+    }
+
     public IEnumerable<Produto> GetProdutosPorCategoria(int id)
     {
         return _context.Produtos

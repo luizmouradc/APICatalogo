@@ -50,11 +50,28 @@ namespace APICatalogo.Controllers
         }
 
         [HttpGet("pagination")]
-        public ActionResult<IEnumerable<CategoriaDTO>> GetCategorias([FromQuery] CategoriasParameters categoriasParams)
+        public ActionResult<IEnumerable<CategoriaDTO>> GetCategorias(
+            [FromQuery] CategoriasParameters categoriasParams)
         {
             var categorias = _uof.CategoriaRepository
                 .GetCategorias(categoriasParams);
 
+            return ObterCategorias(categorias);
+        }
+
+        [HttpGet("filter/nome/pagination")]
+        public ActionResult<IEnumerable<CategoriaDTO>> GetCategoriasFiltroNome(
+            [FromQuery] CategoriasFiltroNome categoriasFiltroParams)
+        {
+            var categorias = _uof.CategoriaRepository
+                .GetCategoriasFiltroNome(categoriasFiltroParams);
+
+            return ObterCategorias(categorias);
+        }
+
+        private ActionResult<IEnumerable<CategoriaDTO>> ObterCategorias(
+            PagedList<Categoria> categorias)
+        {
             var metadata = new
             {
                 categorias.TotalCount,

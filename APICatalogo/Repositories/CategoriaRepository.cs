@@ -32,4 +32,27 @@ public class CategoriaRepository : Repository<Categoria>, ICategoriaRepository
             .Where(c => c.CategoriaId <= 5)
             .ToList();
     }
+
+    public PagedList<Categoria> GetCategoriasFiltroNome(
+    CategoriasFiltroNome categoriasFiltroParams)
+    {
+        var categorias = _context.Categorias.AsNoTracking();
+
+        var nome = categoriasFiltroParams.Nome?.Trim();
+
+        if (!string.IsNullOrEmpty(nome))
+        {
+            categorias = categorias.Where(c =>
+                c.Nome != null && c.Nome.Contains(nome));
+        }
+
+        var categoriasOrdenadas = categorias
+            .OrderBy(c => c.Nome)
+            .ThenBy(c => c.CategoriaId);
+
+        return PagedList<Categoria>.ToPagedList(
+            categoriasOrdenadas,
+            categoriasFiltroParams.PageNumber,
+            categoriasFiltroParams.PageSize);
+    }
 }

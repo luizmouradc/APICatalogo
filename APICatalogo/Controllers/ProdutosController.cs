@@ -38,11 +38,28 @@ namespace APICatalogo.Controllers
         }
 
         [HttpGet("pagination")]
-        public ActionResult<IEnumerable<ProdutoDTO>> GetProdutos([FromQuery] ProdutosParameters produtosParams)
+        public ActionResult<IEnumerable<ProdutoDTO>> GetProdutos(
+            [FromQuery] ProdutosParameters produtosParams)
         {
             var produtos = _uof.ProdutoRepository
                 .GetProdutos(produtosParams);
 
+            return ObterProdutos(produtos);
+        }
+
+        [HttpGet("filter/preco/pagination")]
+        public ActionResult<IEnumerable<ProdutoDTO>> GetProdutosFiltroPreco(
+            [FromQuery] ProdutosFiltroPreco produtosFiltroParams)
+        {
+            var produtos = _uof.ProdutoRepository
+                .GetProdutosFiltroPreco(produtosFiltroParams);
+
+            return ObterProdutos(produtos);
+        }
+
+        private ActionResult<IEnumerable<ProdutoDTO>> ObterProdutos(
+            PagedList<Produto> produtos)
+        {
             var metadata = new
             {
                 produtos.TotalCount,
