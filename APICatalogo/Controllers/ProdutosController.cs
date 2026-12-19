@@ -2,6 +2,7 @@
 using APICatalogo.Models;
 using APICatalogo.Repositories;
 using AutoMapper;
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 
 namespace APICatalogo.Controllers
@@ -122,6 +123,49 @@ namespace APICatalogo.Controllers
             var produtoAtualizadoDTO = _mapper.Map<ProdutoDTO>(produtoAtualizado);
 
             return Ok(produtoAtualizadoDTO);
+        }
+
+        [HttpPatch("{id:int:min(1)}")]
+        [Consumes("application/json-patch+json")]
+        public ActionResult<ProdutoDTOUpdateResponse> Patch(
+            [FromRoute] int id,
+            [FromBody] JsonPatchDocument<ProdutoDTOUpdateRequest> patchDoc)
+        {
+            if (patchDoc is null)
+                return BadRequest("Documento PATCH inválido.");
+
+            if (patchDoc.Operations.Count == 0)
+                return BadRequest("Nenhuma alteração informada.");
+
+            var produto = _uof.ProdutoRepository.Get(p => p.ProdutoId == id);
+
+            if (produto is null)
+                return NotFound("Produto não encontrado");
+
+            var produtoUpdateRequest =
+                _mapper.Map<ProdutoDTOUpdateRequest>(produto);
+
+            patchDoc.ApplyTo(produtoUpdateRequest, ModelState);
+
+            if (!ModelState.IsValid)
+                return ValidationProblem(ModelState);
+
+            if (!TryValidateModel(produtoUpdateRequest))
+                return ValidationProblem(ModelState);
+
+            _mapper.Map(produtoUpdateRequest, produto);
+
+            var produtoAtualizado = _uof.ProdutoRepository.Update(produto);
+
+            _uof.Commit();
+
+            _logger.LogInformation(
+                "Produto {ProdutoId} atualizado parcialmente", id);
+
+            var produtoUpdateResponse =
+                _mapper.Map<ProdutoDTOUpdateResponse>(produtoAtualizado);
+
+            return Ok(produtoUpdateResponse);
         }
 
         [HttpDelete("{id:int:min(1)}")]

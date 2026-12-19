@@ -6,7 +6,7 @@ using APICatalogo.Repositories;
 using APICatalogo.DTOs.Mappings;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
-using System.Text.Json.Serialization;
+using Newtonsoft.Json;
 
 // 1. Inicialização do builder
 var builder = WebApplication.CreateBuilder(args);
@@ -14,9 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 // --- Registro de Serviços (ConfigureServices) ---
 builder.Services.AddControllers(options =>
     options.Filters.Add<ApiExceptionFilter>())
-    .AddJsonOptions(options =>
-        options.JsonSerializerOptions.ReferenceHandler =
-            ReferenceHandler.IgnoreCycles);
+    .AddNewtonsoftJson(options =>
+        options.SerializerSettings.ReferenceLoopHandling =
+            ReferenceLoopHandling.Ignore);
 
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<ApiLoggingFilter>();
