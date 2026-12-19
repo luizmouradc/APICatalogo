@@ -4,6 +4,7 @@ using APICatalogo.Repositories;
 using AutoMapper;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using APICatalogo.Pagination;
 
 namespace APICatalogo.Controllers
 {
@@ -31,6 +32,18 @@ namespace APICatalogo.Controllers
             var produtos = _uof.ProdutoRepository.GetAll();
 
             var produtosDTO = _mapper.Map<IEnumerable<ProdutoDTO>>(produtos);
+
+            return Ok(produtosDTO);
+        }
+
+        [HttpGet("pagination")]
+        public ActionResult<IEnumerable<ProdutoDTO>> GetProdutos([FromQuery] ProdutosParameters produtosParams)
+        {
+            var produtos = _uof.ProdutoRepository
+                .GetProdutos(produtosParams);
+
+            var produtosDTO = _mapper
+                .Map<IEnumerable<ProdutoDTO>>(produtos);
 
             return Ok(produtosDTO);
         }
