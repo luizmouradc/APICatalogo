@@ -4,6 +4,8 @@ using AutoMapper;
 using APICatalogo.Filters;
 using APICatalogo.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using APICatalogo.Pagination;
+using Newtonsoft.Json;
 
 namespace APICatalogo.Controllers
 {
@@ -43,6 +45,31 @@ namespace APICatalogo.Controllers
             var categorias = _uof.CategoriaRepository.GetAll();
 
             var categoriasDTO = _mapper.Map<IEnumerable<CategoriaDTO>>(categorias);
+
+            return Ok(categoriasDTO);
+        }
+
+        [HttpGet("pagination")]
+        public ActionResult<IEnumerable<CategoriaDTO>> GetCategorias([FromQuery] CategoriasParameters categoriasParams)
+        {
+            var categorias = _uof.CategoriaRepository
+                .GetCategorias(categoriasParams);
+
+            var metadata = new
+            {
+                categorias.TotalCount,
+                categorias.PageSize,
+                categorias.CurrentPage,
+                categorias.TotalPages,
+                categorias.HasNext,
+                categorias.HasPrevious
+            };
+
+            Response.Headers["X-Pagination"] =
+                JsonConvert.SerializeObject(metadata);
+
+            var categoriasDTO = _mapper
+                .Map<IEnumerable<CategoriaDTO>>(categorias);
 
             return Ok(categoriasDTO);
         }
