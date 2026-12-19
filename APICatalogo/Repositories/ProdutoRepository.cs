@@ -11,22 +11,18 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
     {
     }
 
-    public IEnumerable<Produto> GetProdutos(
+    public PagedList<Produto> GetProdutos(
         ProdutosParameters produtosParams)
     {
-        long offset = (long)(produtosParams.PageNumber - 1)
-            * produtosParams.PageSize;
-
-        if (offset > int.MaxValue)
-            return Array.Empty<Produto>();
-
-        return _context.Produtos
+        var produtos = _context.Produtos
             .AsNoTracking()
             .OrderBy(p => p.Nome)
-            .ThenBy(p => p.ProdutoId)
-            .Skip((int)offset)
-            .Take(produtosParams.PageSize)
-            .ToList();
+            .ThenBy(p => p.ProdutoId);
+
+        return PagedList<Produto>.ToPagedList(
+            produtos,
+            produtosParams.PageNumber,
+            produtosParams.PageSize);
     }
 
     public IEnumerable<Produto> GetProdutosPorCategoria(int id)

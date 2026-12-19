@@ -5,6 +5,7 @@ using AutoMapper;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using APICatalogo.Pagination;
+using Newtonsoft.Json;
 
 namespace APICatalogo.Controllers
 {
@@ -41,6 +42,19 @@ namespace APICatalogo.Controllers
         {
             var produtos = _uof.ProdutoRepository
                 .GetProdutos(produtosParams);
+
+            var metadata = new
+            {
+                produtos.TotalCount,
+                produtos.PageSize,
+                produtos.CurrentPage,
+                produtos.TotalPages,
+                produtos.HasNext,
+                produtos.HasPrevious
+            };
+
+            Response.Headers["X-Pagination"] =
+                JsonConvert.SerializeObject(metadata);
 
             var produtosDTO = _mapper
                 .Map<IEnumerable<ProdutoDTO>>(produtos);
