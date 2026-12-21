@@ -2,7 +2,7 @@
 
 namespace APICatalogo.DTOs;
 
-public class RegisterModel
+public class RegisterModelDTO
 {
     [Required(ErrorMessage = "User Name is required")]
     public string? Username { get; set; }
