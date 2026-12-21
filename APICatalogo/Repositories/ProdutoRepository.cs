@@ -11,7 +11,7 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
     {
     }
 
-    public PagedList<Produto> GetProdutos(
+    public async Task<PagedList<Produto>> GetProdutosAsync(
         ProdutosParameters produtosParams)
     {
         var produtos = _context.Produtos
@@ -19,13 +19,13 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
             .OrderBy(p => p.Nome)
             .ThenBy(p => p.ProdutoId);
 
-        return PagedList<Produto>.ToPagedList(
+        return await PagedList<Produto>.ToPagedListAsync(
             produtos,
             produtosParams.PageNumber,
             produtosParams.PageSize);
     }
 
-    public PagedList<Produto> GetProdutosFiltroPreco(
+    public async Task<PagedList<Produto>> GetProdutosFiltroPrecoAsync(
         ProdutosFiltroPreco produtosFiltroParams)
     {
         var produtos = _context.Produtos.AsNoTracking();
@@ -48,21 +48,21 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
             .OrderBy(p => p.Preco)
             .ThenBy(p => p.ProdutoId);
 
-        return PagedList<Produto>.ToPagedList(
+        return await PagedList<Produto>.ToPagedListAsync(
             produtosOrdenados,
             produtosFiltroParams.PageNumber,
             produtosFiltroParams.PageSize);
     }
 
-    public IEnumerable<Produto> GetProdutosPorCategoria(int id)
+    public async Task<IEnumerable<Produto>> GetProdutosPorCategoriaAsync(int id)
     {
-        return _context.Produtos
+        return await _context.Produtos
             .AsNoTracking()
             .Where(p => p.CategoriaId == id)
-            .ToList();
+            .ToListAsync();
     }
 
-    public IEnumerable<Produto> FiltrarProdutos(
+    public async Task<IEnumerable<Produto>> FiltrarProdutosAsync(
         string? nome,
         int? categoriaId,
         decimal? precoMaximo)
@@ -78,6 +78,6 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
         if (precoMaximo.HasValue)
             query = query.Where(p => p.Preco <= precoMaximo.Value);
 
-        return query.ToList();
+        return await query.ToListAsync();
     }
 }

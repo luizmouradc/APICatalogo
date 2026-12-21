@@ -1,4 +1,6 @@
-﻿namespace APICatalogo.Pagination;
+﻿using Microsoft.EntityFrameworkCore;
+
+namespace APICatalogo.Pagination;
 
 public class PagedList<T> : List<T>
 {
@@ -26,7 +28,7 @@ public class PagedList<T> : List<T>
         AddRange(items);
     }
 
-    public static PagedList<T> ToPagedList(
+    public static async Task<PagedList<T>> ToPagedListAsync(
         IQueryable<T> source,
         int pageNumber,
         int pageSize)
@@ -34,15 +36,15 @@ public class PagedList<T> : List<T>
         ArgumentOutOfRangeException.ThrowIfLessThan(pageNumber, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
 
-        var count = source.Count();
+        var count = await source.CountAsync();
 
         long offset = ((long)pageNumber - 1) * pageSize;
 
         var items = offset >= count
             ? new List<T>()
-            : source.Skip((int)offset)
+            : await source.Skip((int)offset)
                     .Take(pageSize)
-                    .ToList();
+                    .ToListAsync();
 
         return new PagedList<T>(
             items,

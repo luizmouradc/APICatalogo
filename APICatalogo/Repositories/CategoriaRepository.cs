@@ -11,29 +11,29 @@ public class CategoriaRepository : Repository<Categoria>, ICategoriaRepository
     {
     }
 
-    public PagedList<Categoria> GetCategorias(
+    public async Task<PagedList<Categoria>> GetCategoriasAsync(
         CategoriasParameters categoriasParams)
     {
         var categorias = _context.Categorias
             .AsNoTracking()
             .OrderBy(c => c.CategoriaId);
 
-        return PagedList<Categoria>.ToPagedList(
+        return await PagedList<Categoria>.ToPagedListAsync(
             categorias,
             categoriasParams.PageNumber,
             categoriasParams.PageSize);
     }
 
-    public IEnumerable<Categoria> GetCategoriasProdutos()
+    public async Task<IEnumerable<Categoria>> GetCategoriasProdutosAsync()
     {
-        return _context.Categorias
+        return await _context.Categorias
             .AsNoTracking()
             .Include(c => c.Produtos)
             .Where(c => c.CategoriaId <= 5)
-            .ToList();
+            .ToListAsync();
     }
 
-    public PagedList<Categoria> GetCategoriasFiltroNome(
+    public async Task<PagedList<Categoria>> GetCategoriasFiltroNomeAsync(
     CategoriasFiltroNome categoriasFiltroParams)
     {
         var categorias = _context.Categorias.AsNoTracking();
@@ -50,7 +50,7 @@ public class CategoriaRepository : Repository<Categoria>, ICategoriaRepository
             .OrderBy(c => c.Nome)
             .ThenBy(c => c.CategoriaId);
 
-        return PagedList<Categoria>.ToPagedList(
+        return await PagedList<Categoria>.ToPagedListAsync(
             categoriasOrdenadas,
             categoriasFiltroParams.PageNumber,
             categoriasFiltroParams.PageSize);

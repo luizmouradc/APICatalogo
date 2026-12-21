@@ -5,11 +5,11 @@ namespace APICatalogo.Repositories;
 
 public interface ICategoriaRepository : IRepository<Categoria>
 {
-    PagedList<Categoria> GetCategorias(
+    Task<PagedList<Categoria>> GetCategoriasAsync(
         CategoriasParameters categoriasParams);
 
-    PagedList<Categoria> GetCategoriasFiltroNome(
+    Task<PagedList<Categoria>> GetCategoriasFiltroNomeAsync(
         CategoriasFiltroNome categoriasFiltroParams);
 
-    IEnumerable<Categoria> GetCategoriasProdutos();
+    Task<IEnumerable<Categoria>> GetCategoriasProdutosAsync();
 }

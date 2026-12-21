@@ -29,9 +29,9 @@ namespace APICatalogo.Controllers
         }
 
         [HttpGet("produtos")]
-        public ActionResult<IEnumerable<CategoriaProdutosDTO>> GetCategoriaProdutos()
+        public async Task<ActionResult<IEnumerable<CategoriaProdutosDTO>>> GetCategoriaProdutos()
         {
-            var categorias = _uof.CategoriaRepository.GetCategoriasProdutos();
+            var categorias = await _uof.CategoriaRepository.GetCategoriasProdutosAsync();
 
             var categoriasDTO = _mapper
                 .Map<IEnumerable<CategoriaProdutosDTO>>(categorias);
@@ -40,9 +40,9 @@ namespace APICatalogo.Controllers
         }
 
         [HttpGet]
-        public ActionResult<IEnumerable<CategoriaDTO>> Get()
+        public async Task<ActionResult<IEnumerable<CategoriaDTO>>> Get()
         {
-            var categorias = _uof.CategoriaRepository.GetAll();
+            var categorias = await _uof.CategoriaRepository.GetAllAsync();
 
             var categoriasDTO = _mapper.Map<IEnumerable<CategoriaDTO>>(categorias);
 
@@ -50,21 +50,21 @@ namespace APICatalogo.Controllers
         }
 
         [HttpGet("pagination")]
-        public ActionResult<IEnumerable<CategoriaDTO>> GetCategorias(
+        public async Task<ActionResult<IEnumerable<CategoriaDTO>>> GetCategorias(
             [FromQuery] CategoriasParameters categoriasParams)
         {
-            var categorias = _uof.CategoriaRepository
-                .GetCategorias(categoriasParams);
+            var categorias = await _uof.CategoriaRepository
+                .GetCategoriasAsync(categoriasParams);
 
             return ObterCategorias(categorias);
         }
 
         [HttpGet("filter/nome/pagination")]
-        public ActionResult<IEnumerable<CategoriaDTO>> GetCategoriasFiltroNome(
+        public async Task<ActionResult<IEnumerable<CategoriaDTO>>> GetCategoriasFiltroNome(
             [FromQuery] CategoriasFiltroNome categoriasFiltroParams)
         {
-            var categorias = _uof.CategoriaRepository
-                .GetCategoriasFiltroNome(categoriasFiltroParams);
+            var categorias = await _uof.CategoriaRepository
+                .GetCategoriasFiltroNomeAsync(categoriasFiltroParams);
 
             return ObterCategorias(categorias);
         }
@@ -92,9 +92,9 @@ namespace APICatalogo.Controllers
         }
 
         [HttpGet("{id:int:min(1)}", Name = "ObterCategoria")]
-        public ActionResult<CategoriaDTO> Get([FromRoute] int id)
+        public async Task<ActionResult<CategoriaDTO>> Get([FromRoute] int id)
         {
-            var categoria = _uof.CategoriaRepository.Get(c => c.CategoriaId == id);
+            var categoria = await _uof.CategoriaRepository.GetAsync(c => c.CategoriaId == id);
 
             if (categoria is null)
                 return NotFound("Categoria não encontrada...");
@@ -103,7 +103,7 @@ namespace APICatalogo.Controllers
         }
 
         [HttpPost]
-        public ActionResult Post([FromBody] CategoriaDTO categoriaDTO)
+        public async Task<ActionResult> Post([FromBody] CategoriaDTO categoriaDTO)
         {
             if (categoriaDTO is null)
                 return BadRequest();
@@ -114,7 +114,7 @@ namespace APICatalogo.Controllers
 
             var categoriaCriada = _uof.CategoriaRepository.Create(categoria);
 
-            _uof.Commit();
+            await _uof.CommitAsync();
 
             _logger.LogInformation("Categoria cadastrada");
 
@@ -126,15 +126,15 @@ namespace APICatalogo.Controllers
         }
 
         [HttpPut("{id:int:min(1)}")]
-        public ActionResult Put(
+        public async Task<ActionResult> Put(
             [FromRoute] int id,
             [FromBody] CategoriaDTO categoriaDTO)
         {
             if (categoriaDTO is null || id != categoriaDTO.CategoriaId)
                 return BadRequest();
 
-            var categoriaExistente = _uof.CategoriaRepository
-                .Get(c => c.CategoriaId == id);
+            var categoriaExistente = await _uof.CategoriaRepository
+                .GetAsync(c => c.CategoriaId == id);
 
             if (categoriaExistente is null)
                 return NotFound();
@@ -143,22 +143,22 @@ namespace APICatalogo.Controllers
 
             var categoriaAtualizada = _uof.CategoriaRepository.Update(categoria);
 
-            _uof.Commit();
+            await _uof.CommitAsync();
 
             return Ok(_mapper.Map<CategoriaDTO>(categoriaAtualizada));
         }
 
         [HttpDelete("{id:int:min(1)}")]
-        public ActionResult<CategoriaDTO> Delete([FromRoute] int id)
+        public async Task<ActionResult<CategoriaDTO>> Delete([FromRoute] int id)
         {
-            var categoria = _uof.CategoriaRepository.Get(c => c.CategoriaId == id);
+            var categoria = await _uof.CategoriaRepository.GetAsync(c => c.CategoriaId == id);
 
             if (categoria is null)
                 return NotFound("Categoria não encontrada...");
 
             var categoriaExcluida = _uof.CategoriaRepository.Delete(categoria);
 
-            _uof.Commit();
+            await _uof.CommitAsync();
 
             return Ok(_mapper.Map<CategoriaDTO>(categoriaExcluida));
         }

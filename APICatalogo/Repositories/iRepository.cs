@@ -6,9 +6,9 @@ public interface IRepository<T> where T : class
 {
     // Cuidado para não violar o princípio ISP
 
-    IEnumerable<T> GetAll();
+    Task<IEnumerable<T>> GetAllAsync();
 
-    T? Get(Expression<Func<T, bool>> predicate);
+    Task<T?> GetAsync(Expression<Func<T, bool>> predicate);
 
     T Create(T entity);
 

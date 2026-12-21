@@ -5,15 +5,15 @@ namespace APICatalogo.Repositories;
 
 public interface IProdutoRepository : IRepository<Produto>
 {
-    PagedList<Produto> GetProdutos(
+    Task<PagedList<Produto>> GetProdutosAsync(
         ProdutosParameters produtosParams);
 
-    PagedList<Produto> GetProdutosFiltroPreco(
+    Task<PagedList<Produto>> GetProdutosFiltroPrecoAsync(
         ProdutosFiltroPreco produtosFiltroParams);
 
-    IEnumerable<Produto> GetProdutosPorCategoria(int id);
+    Task<IEnumerable<Produto>> GetProdutosPorCategoriaAsync(int id);
 
-    IEnumerable<Produto> FiltrarProdutos(
+    Task<IEnumerable<Produto>> FiltrarProdutosAsync(
         string? nome,
         int? categoriaId,
         decimal? precoMaximo);
