@@ -1,14 +1,15 @@
 ﻿using APICatalogo.Models;
 using APICatalogo.Pagination;
+using X.PagedList;
 
 namespace APICatalogo.Repositories;
 
 public interface IProdutoRepository : IRepository<Produto>
 {
-    Task<PagedList<Produto>> GetProdutosAsync(
+    Task<IPagedList<Produto>> GetProdutosAsync(
         ProdutosParameters produtosParams);
 
-    Task<PagedList<Produto>> GetProdutosFiltroPrecoAsync(
+    Task<IPagedList<Produto>> GetProdutosFiltroPrecoAsync(
         ProdutosFiltroPreco produtosFiltroParams);
 
     Task<IEnumerable<Produto>> GetProdutosPorCategoriaAsync(int id);

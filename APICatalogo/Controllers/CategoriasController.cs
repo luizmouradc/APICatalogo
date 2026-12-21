@@ -5,6 +5,7 @@ using APICatalogo.Filters;
 using APICatalogo.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using APICatalogo.Pagination;
+using X.PagedList;
 using Newtonsoft.Json;
 
 namespace APICatalogo.Controllers
@@ -70,16 +71,16 @@ namespace APICatalogo.Controllers
         }
 
         private ActionResult<IEnumerable<CategoriaDTO>> ObterCategorias(
-            PagedList<Categoria> categorias)
+            IPagedList<Categoria> categorias)
         {
             var metadata = new
             {
-                categorias.TotalCount,
+                TotalCount = categorias.TotalItemCount,
                 categorias.PageSize,
-                categorias.CurrentPage,
-                categorias.TotalPages,
-                categorias.HasNext,
-                categorias.HasPrevious
+                CurrentPage = categorias.PageNumber,
+                TotalPages = categorias.PageCount,
+                HasNext = categorias.HasNextPage,
+                HasPrevious = categorias.HasPreviousPage
             };
 
             Response.Headers["X-Pagination"] =

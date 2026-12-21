@@ -1,6 +1,7 @@
 ﻿using APICatalogo.Context;
 using APICatalogo.Models;
 using APICatalogo.Pagination;
+using X.PagedList;
 using Microsoft.EntityFrameworkCore;
 
 namespace APICatalogo.Repositories;
@@ -11,7 +12,7 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
     {
     }
 
-    public async Task<PagedList<Produto>> GetProdutosAsync(
+    public async Task<IPagedList<Produto>> GetProdutosAsync(
         ProdutosParameters produtosParams)
     {
         var produtos = _context.Produtos
@@ -19,13 +20,13 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
             .OrderBy(p => p.Nome)
             .ThenBy(p => p.ProdutoId);
 
-        return await PagedList<Produto>.ToPagedListAsync(
+        return await PaginationHelper.ToPagedListAsync(
             produtos,
             produtosParams.PageNumber,
             produtosParams.PageSize);
     }
 
-    public async Task<PagedList<Produto>> GetProdutosFiltroPrecoAsync(
+    public async Task<IPagedList<Produto>> GetProdutosFiltroPrecoAsync(
         ProdutosFiltroPreco produtosFiltroParams)
     {
         var produtos = _context.Produtos.AsNoTracking();
@@ -48,7 +49,7 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
             .OrderBy(p => p.Preco)
             .ThenBy(p => p.ProdutoId);
 
-        return await PagedList<Produto>.ToPagedListAsync(
+        return await PaginationHelper.ToPagedListAsync(
             produtosOrdenados,
             produtosFiltroParams.PageNumber,
             produtosFiltroParams.PageSize);

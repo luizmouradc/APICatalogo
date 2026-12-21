@@ -1,6 +1,7 @@
 ﻿using APICatalogo.Context;
 using APICatalogo.Models;
 using APICatalogo.Pagination;
+using X.PagedList;
 using Microsoft.EntityFrameworkCore;
 
 namespace APICatalogo.Repositories;
@@ -11,14 +12,14 @@ public class CategoriaRepository : Repository<Categoria>, ICategoriaRepository
     {
     }
 
-    public async Task<PagedList<Categoria>> GetCategoriasAsync(
+    public async Task<IPagedList<Categoria>> GetCategoriasAsync(
         CategoriasParameters categoriasParams)
     {
         var categorias = _context.Categorias
             .AsNoTracking()
             .OrderBy(c => c.CategoriaId);
 
-        return await PagedList<Categoria>.ToPagedListAsync(
+        return await PaginationHelper.ToPagedListAsync(
             categorias,
             categoriasParams.PageNumber,
             categoriasParams.PageSize);
@@ -33,7 +34,7 @@ public class CategoriaRepository : Repository<Categoria>, ICategoriaRepository
             .ToListAsync();
     }
 
-    public async Task<PagedList<Categoria>> GetCategoriasFiltroNomeAsync(
+    public async Task<IPagedList<Categoria>> GetCategoriasFiltroNomeAsync(
     CategoriasFiltroNome categoriasFiltroParams)
     {
         var categorias = _context.Categorias.AsNoTracking();
@@ -50,7 +51,7 @@ public class CategoriaRepository : Repository<Categoria>, ICategoriaRepository
             .OrderBy(c => c.Nome)
             .ThenBy(c => c.CategoriaId);
 
-        return await PagedList<Categoria>.ToPagedListAsync(
+        return await PaginationHelper.ToPagedListAsync(
             categoriasOrdenadas,
             categoriasFiltroParams.PageNumber,
             categoriasFiltroParams.PageSize);

@@ -5,6 +5,7 @@ using AutoMapper;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using APICatalogo.Pagination;
+using X.PagedList;
 using Newtonsoft.Json;
 
 namespace APICatalogo.Controllers
@@ -58,16 +59,16 @@ namespace APICatalogo.Controllers
         }
 
         private ActionResult<IEnumerable<ProdutoDTO>> ObterProdutos(
-            PagedList<Produto> produtos)
+            IPagedList<Produto> produtos)
         {
             var metadata = new
             {
-                produtos.TotalCount,
+                TotalCount = produtos.TotalItemCount,
                 produtos.PageSize,
-                produtos.CurrentPage,
-                produtos.TotalPages,
-                produtos.HasNext,
-                produtos.HasPrevious
+                CurrentPage = produtos.PageNumber,
+                TotalPages = produtos.PageCount,
+                HasNext = produtos.HasNextPage,
+                HasPrevious = produtos.HasPreviousPage
             };
 
             Response.Headers["X-Pagination"] =
