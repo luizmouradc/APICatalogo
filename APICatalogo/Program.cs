@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using APICatalogo.Models;
+using APICatalogo.Services;
 
 // 1. Inicialização do builder
 var builder = WebApplication.CreateBuilder(args);
@@ -67,6 +68,9 @@ builder.Services.AddAuthorization();
 
 // Registro do Unit of Work
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+// Registro do Token Service
+builder.Services.AddScoped<ITokenService, TokenService>();
 
 // Registro do AutoMapper
 builder.Services.AddAutoMapper(cfg => { },
