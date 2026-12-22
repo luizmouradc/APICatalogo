@@ -64,7 +64,23 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly",
+        policy => policy.RequireRole("admin2"));
+
+    options.AddPolicy("SuperAdminOnly", policy =>
+        policy.RequireRole("admin2").RequireClaim("id", "usuario_teste"));
+
+    options.AddPolicy("UserOnly",
+        policy => policy.RequireRole("User"));
+
+    options.AddPolicy("ExclusiveOnly",
+        policy => policy.RequireAssertion(context =>
+            context.User.HasClaim(claim => claim.Type == "id" &&
+                                           claim.Value == "usuario_teste") ||
+            context.User.IsInRole("SuperAdmin")));
+});
 
 // Registro do Unit of Work
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

@@ -4,6 +4,7 @@ using APICatalogo.Repositories;
 using AutoMapper;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using APICatalogo.Pagination;
 using X.PagedList;
 using Newtonsoft.Json;
@@ -29,6 +30,7 @@ namespace APICatalogo.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = "UserOnly")]
         public async Task<ActionResult<IEnumerable<ProdutoDTO>>> Get()
         {
             var produtos = await _uof.ProdutoRepository.GetAllAsync();
