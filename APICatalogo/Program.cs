@@ -1,4 +1,3 @@
-
 using APICatalogo.Logging;
 using APICatalogo.Filters;
 using APICatalogo.Extensions;
@@ -17,6 +16,23 @@ using APICatalogo.Services;
 
 // 1. Inicialização do builder
 var builder = WebApplication.CreateBuilder(args);
+
+// Configuração das políticas de CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("PoliticaCORS1", policy =>
+    {
+        policy.WithOrigins("http://www.apirequest.io",
+                           "http://macoratti.net")
+              .WithMethods("GET");
+    });
+
+    options.AddPolicy("PoliticaCORS2", policy =>
+    {
+        policy.WithOrigins("http://www.apirequest.io")
+              .WithMethods("GET", "DELETE");
+    });
+});
 
 // --- Registro de Serviços (ConfigureServices) ---
 builder.Services.AddControllers(options =>
@@ -64,6 +80,7 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+// Configuração das políticas de autorização
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("AdminOnly",
@@ -121,8 +138,13 @@ if (app.Environment.IsDevelopment())
 
 app.ConfigureExceptionHandler();
 app.UseHttpsRedirection();
+
+app.UseRouting();
+app.UseCors();
+
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
 // 3. Inicia a API

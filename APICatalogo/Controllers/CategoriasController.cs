@@ -5,6 +5,7 @@ using APICatalogo.Filters;
 using APICatalogo.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Cors;
 using APICatalogo.Pagination;
 using X.PagedList;
 using Newtonsoft.Json;
@@ -41,6 +42,7 @@ namespace APICatalogo.Controllers
             return Ok(categoriasDTO);
         }
 
+        [EnableCors("PoliticaCORS1")]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<CategoriaDTO>>> Get()
         {
@@ -93,6 +95,7 @@ namespace APICatalogo.Controllers
             return Ok(categoriasDTO);
         }
 
+        [EnableCors("PoliticaCORS1")]
         [HttpGet("{id:int:min(1)}", Name = "ObterCategoria")]
         public async Task<ActionResult<CategoriaDTO>> Get([FromRoute] int id)
         {
@@ -150,6 +153,7 @@ namespace APICatalogo.Controllers
             return Ok(_mapper.Map<CategoriaDTO>(categoriaAtualizada));
         }
 
+        [EnableCors("PoliticaCORS2")]
         [HttpDelete("{id:int:min(1)}")]
         [Authorize(Policy = "AdminOnly")]
         public async Task<ActionResult<CategoriaDTO>> Delete([FromRoute] int id)
