@@ -1,4 +1,5 @@
-﻿using APICatalogo.DTOs;
+﻿
+using APICatalogo.DTOs;
 using APICatalogo.Models;
 using APICatalogo.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -9,8 +10,13 @@ using System.Security.Claims;
 
 namespace APICatalogo.Controllers;
 
+/// <summary>
+/// Gerencia a autenticação, o registro de usuários,
+/// os tokens de acesso e as funções de autorização.
+/// </summary>
 [Route("api/[controller]")]
 [ApiController]
+[Produces("application/json")]
 public class AuthController : ControllerBase
 {
     private readonly ITokenService _tokenService;
@@ -32,9 +38,26 @@ public class AuthController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Cria uma nova função de autorização.
+    /// </summary>
+    /// <remarks>
+    /// Requer autenticação e permissão da política SuperAdminOnly.
+    /// A função não pode estar previamente cadastrada.
+    /// </remarks>
+    /// <param name="roleName">Nome da função a ser criada.</param>
+    /// <returns>Resultado da criação da função.</returns>
+    /// <response code="200">Função criada com sucesso.</response>
+    /// <response code="400">Função já existente ou falha na criação.</response>
+    /// <response code="401">Usuário não autenticado.</response>
+    /// <response code="403">Usuário sem permissão.</response>
     [HttpPost]
     [Route("CreateRole")]
     [Authorize(Policy = "SuperAdminOnly")]
+    [ProducesResponseType(typeof(ResponseDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> CreateRole(string roleName)
     {
         var roleExist = await _roleManager.RoleExistsAsync(roleName);
@@ -75,9 +98,27 @@ public class AuthController : ControllerBase
             });
     }
 
+    /// <summary>
+    /// Associa um usuário a uma função de autorização.
+    /// </summary>
+    /// <remarks>
+    /// Localiza o usuário pelo e-mail e associa a função informada.
+    /// Requer permissão da política SuperAdminOnly.
+    /// </remarks>
+    /// <param name="email">E-mail do usuário cadastrado.</param>
+    /// <param name="roleName">Nome da função a ser atribuída.</param>
+    /// <returns>Resultado da associação do usuário à função.</returns>
+    /// <response code="200">Função atribuída com sucesso.</response>
+    /// <response code="400">Usuário não encontrado ou falha na associação.</response>
+    /// <response code="401">Usuário não autenticado.</response>
+    /// <response code="403">Usuário sem permissão.</response>
     [HttpPost]
     [Route("AddUserToRole")]
     [Authorize(Policy = "SuperAdminOnly")]
+    [ProducesResponseType(typeof(ResponseDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> AddUserToRole(string email, string roleName)
     {
         var user = await _userManager.FindByEmailAsync(email);
@@ -113,8 +154,24 @@ public class AuthController : ControllerBase
         return BadRequest(new { error = "Unable to find user" });
     }
 
+    /// <summary>
+    /// Autentica um usuário e gera os tokens de acesso.
+    /// </summary>
+    /// <remarks>
+    /// Valida as credenciais do usuário e gera um token JWT
+    /// e um refresh token. O token JWT contém as claims
+    /// e as funções de autorização do usuário.
+    /// </remarks>
+    /// <param name="model">Nome de usuário e senha.</param>
+    /// <returns>Token JWT, refresh token e data de expiração.</returns>
+    /// <response code="200">Autenticação realizada com sucesso.</response>
+    /// <response code="400">Dados da requisição inválidos.</response>
+    /// <response code="401">Credenciais inválidas.</response>
     [HttpPost]
     [Route("login")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login([FromBody] LoginModelDTO model)
     {
         var user = await _userManager.FindByNameAsync(model.Username!);
@@ -162,8 +219,24 @@ public class AuthController : ControllerBase
         return Unauthorized();
     }
 
+    /// <summary>
+    /// Registra um novo usuário na aplicação.
+    /// </summary>
+    /// <remarks>
+    /// Utiliza o ASP.NET Core Identity para cadastrar o usuário
+    /// e armazenar suas credenciais de forma segura.
+    /// O nome de usuário não pode estar previamente cadastrado.
+    /// </remarks>
+    /// <param name="model">Dados necessários para o cadastro do usuário.</param>
+    /// <returns>Resultado do registro do usuário.</returns>
+    /// <response code="200">Usuário cadastrado com sucesso.</response>
+    /// <response code="400">Dados da requisição inválidos.</response>
+    /// <response code="500">Usuário já existente ou falha no cadastro.</response>
     [HttpPost]
     [Route("register")]
+    [ProducesResponseType(typeof(ResponseDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ResponseDTO), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Register([FromBody] RegisterModelDTO model)
     {
         var userExists = await _userManager.FindByNameAsync(model.Username!);
@@ -196,8 +269,22 @@ public class AuthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Renova os tokens de autenticação do usuário.
+    /// </summary>
+    /// <remarks>
+    /// Permite obter um novo token de acesso sem realizar
+    /// novamente o login, desde que o refresh token seja válido
+    /// e não esteja expirado.
+    /// </remarks>
+    /// <param name="tokenModel">Token de acesso e refresh token atuais.</param>
+    /// <returns>Novo token de acesso e novo refresh token.</returns>
+    /// <response code="200">Tokens renovados com sucesso.</response>
+    /// <response code="400">Requisição inválida ou tokens inválidos.</response>
     [HttpPost]
     [Route("refresh-token")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> RefreshToken(TokenModelDTO tokenModel)
     {
         if (tokenModel is null)
@@ -244,9 +331,28 @@ public class AuthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Revoga o refresh token de um usuário.
+    /// </summary>
+    /// <remarks>
+    /// Remove o refresh token armazenado, impedindo sua utilização
+    /// para renovar o token de acesso.
+    /// Requer permissão da política ExclusiveOnly.
+    /// O token de acesso já emitido permanece válido até sua expiração.
+    /// </remarks>
+    /// <param name="username">Nome do usuário.</param>
+    /// <returns>Resposta sem conteúdo após a revogação.</returns>
+    /// <response code="204">Refresh token revogado com sucesso.</response>
+    /// <response code="400">Usuário não encontrado.</response>
+    /// <response code="401">Usuário não autenticado.</response>
+    /// <response code="403">Usuário sem permissão.</response>
     [HttpPost]
     [Route("revoke/{username}")]
     [Authorize(Policy = "ExclusiveOnly")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Revoke(string username)
     {
         var user = await _userManager.FindByNameAsync(username);

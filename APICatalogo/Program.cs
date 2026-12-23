@@ -1,3 +1,4 @@
+
 using APICatalogo.Logging;
 using APICatalogo.Filters;
 using APICatalogo.Extensions;
@@ -13,6 +14,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using APICatalogo.Models;
 using APICatalogo.Services;
+using Asp.Versioning;
 
 // 1. Inicialização do builder
 var builder = WebApplication.CreateBuilder(args);
@@ -43,6 +45,23 @@ builder.Services.AddControllers(options =>
 
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<ApiLoggingFilter>();
+
+// Configuração do versionamento da API
+builder.Services.AddApiVersioning(o =>
+{
+    o.DefaultApiVersion = new ApiVersion(1, 0);
+    o.AssumeDefaultVersionWhenUnspecified = true;
+    o.ReportApiVersions = true;
+    o.ApiVersionReader = ApiVersionReader.Combine(
+        new QueryStringApiVersionReader("api-version"),
+        new UrlSegmentApiVersionReader());
+})
+.AddMvc()
+.AddApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true;
+});
 
 // Configuração do ASP.NET Core Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
@@ -132,8 +151,21 @@ var app = builder.Build();
 // --- Pipeline HTTP (Configure) ---
 if (app.Environment.IsDevelopment())
 {
+    // Documento OpenAPI
     app.MapOpenApi();
+
+    // Configuração do Scalar
     app.MapScalarApiReference();
+
+    // Configuração do Swagger UI
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint(
+            "/openapi/v1.json",
+            "APICatalogo v1");
+
+        options.RoutePrefix = "swagger";
+    });
 }
 
 app.ConfigureExceptionHandler();
